@@ -2,8 +2,13 @@
   AquaButler service mode widget (Layer 2, item 3).
 
   Mounted into any AquaButler-facing page by adding
-  `<div id="aquabutler-service-mode-host"></div>` and including
+  `<div id="aquabutler-service-mode-host"></div>`, inserting this
+  fragment's contents INTO that host element, and including
   `scripts/aquabutler/widgets/serviceMode.js`.
+
+  NOTE: this fragment deliberately does NOT set an `id` on its own
+  outer element — the host page owns the `id` (the mount pattern
+  above). Setting it here too would produce a duplicate DOM id.
 
   Subscribes to `pool/<id>/service/state` (via the bus's
   `aquabutler:change` events), shows current mode + countdown when
@@ -11,7 +16,7 @@
   30-second confirmation window per the canonical safety UX. PIN
   entry computes sha256(pin) via Web Crypto before publishing.
 -->
-<div id="aquabutler-service-mode-host" class="aquabutler-host">
+<div class="aquabutler-host">
   <div class="aqb-service-mode">
     <div class="aqb-service-state">
       <span class="aqb-service-label">Mode:</span>

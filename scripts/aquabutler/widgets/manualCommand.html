@@ -2,8 +2,13 @@
   AquaButler manual command widget (Layer 2, item 4).
 
   Mounted into any AquaButler-facing page by adding
-  `<div id="aquabutler-manual-command-host"></div>` and including
+  `<div id="aquabutler-manual-command-host"></div>`, inserting this
+  fragment's contents INTO that host element, and including
   `scripts/aquabutler/widgets/manualCommand.js`.
+
+  NOTE: this fragment deliberately does NOT set an `id` on its own
+  outer element — the host page owns the `id` (the mount pattern
+  above). Setting it here too would produce a duplicate DOM id.
 
   Pump on/off, filter cycle, chlorination override, heater target —
   each with a 30-second confirmation window per the canonical safety UX.
@@ -14,7 +19,7 @@
   the chlorination button if telemetry isn't fresh as a UX hint, but
   the server is the authoritative gate.
 -->
-<div id="aquabutler-manual-command-host" class="aquabutler-host">
+<div class="aquabutler-host">
   <div class="aqb-manual-command">
     <div class="aqb-row">
       <h4>Pump</h4>

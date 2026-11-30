@@ -20,6 +20,17 @@
   --options_radio_lowlight: rgb(211, 211, 211);
   --error_background: rgb(143, 43, 43);
   --csinputcell_background: rgb(255, 255, 255);
+
+  /* Tabbed navigation palette (see themes/navigation.scss).
+     Derived from the AqualinkD header blue so the nav follows this theme. */
+  --aqb-nav-bg: rgb(43, 106, 143);
+  --aqb-nav-fg: rgb(255, 255, 255);
+  --aqb-nav-fg-active: rgb(43, 106, 143);
+  --aqb-nav-accent: rgb(4, 159, 248);
+  --aqb-nav-surface: rgba(255, 255, 255, 0.14);
+  --aqb-nav-surface-hi: rgba(255, 255, 255, 0.26);
+  --aqb-nav-active-bg: rgb(255, 255, 255);
+  --aqb-nav-title-bg: rgba(43, 106, 143, 0.1);
 }
 
 * {

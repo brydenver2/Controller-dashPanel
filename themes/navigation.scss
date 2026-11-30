@@ -1,10 +1,30 @@
 // Modern Navigation Bar Styles
+//
+// The navigation bar is themed, not hardcoded. Every colour below resolves
+// through a CSS custom property so the nav always follows the active theme
+// (AquaButler navy by default) instead of carrying a second, competing
+// gradient.
+//
+// Custom property contract — every theme that can be active MUST define:
+//   --aqb-nav-bg          nav bar background (usually the theme's header colour)
+//   --aqb-nav-fg          default tab label colour
+//   --aqb-nav-fg-active   label colour of the selected tab
+//   --aqb-nav-accent      accent colour (focus ring / active underline)
+//   --aqb-nav-surface     inactive tab surface
+//   --aqb-nav-surface-hi  hovered inactive tab surface
+//   --aqb-nav-active-bg   selected tab background
+//   --aqb-nav-title-bg    control-panel title strip background
+//
+// Themes defining them: themes/aquabutler/theme.css,
+// themes/aqualinkd/theme.css, themes/aqualinkd-dark/theme.css.
+// The fallback values below are the AquaButler palette and are used only if a
+// theme forgets to define them.
 
 .picMainNav {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--aqb-nav-bg, #0050b3);
   padding: 0.5rem;
   border-radius: 8px;
   margin-top: 0.5rem;
@@ -17,26 +37,32 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 1rem;
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
+  background: var(--aqb-nav-surface, rgba(255, 255, 255, 0.12));
+  color: var(--aqb-nav-fg, #ffffff);
   border: none;
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease,
+    box-shadow 0.3s ease;
   font-size: 0.95rem;
   font-weight: 500;
   white-space: nowrap;
   backdrop-filter: blur(10px);
 
   &:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: var(--aqb-nav-surface-hi, rgba(255, 255, 255, 0.24));
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
   }
 
+  &:focus-visible {
+    outline: 2px solid var(--aqb-nav-accent, #7db4e6);
+    outline-offset: 2px;
+  }
+
   &.active {
-    background: rgba(255, 255, 255, 0.95);
-    color: #667eea;
+    background: var(--aqb-nav-active-bg, #ffffff);
+    color: var(--aqb-nav-fg-active, #0050b3);
     font-weight: 600;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   }
@@ -76,7 +102,7 @@
   font-size: 1.1rem;
   font-weight: 600;
   padding: 0.75rem;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  background: var(--aqb-nav-title-bg, rgba(0, 80, 179, 0.08));
   border-radius: 12px 12px 0 0;
 }
 
@@ -140,7 +166,8 @@ header.picHeader {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--aqb-nav-bg, #0050b3);
+  color: var(--aqb-nav-fg, #ffffff);
   backdrop-filter: blur(10px);
   padding: 0.5rem;
   margin-bottom: 0.5rem;

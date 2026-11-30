@@ -40,6 +40,17 @@
   --options_radio_lowlight: #cfd8e3;
   --error_background: #dc2626;
   --csinputcell_background: #ffffff;
+
+  /* Tabbed navigation palette (see themes/navigation.scss).
+     The nav is part of the AquaButler theme — no second gradient. */
+  --aqb-nav-bg: #0050b3;
+  --aqb-nav-fg: #ffffff;
+  --aqb-nav-fg-active: #0050b3;
+  --aqb-nav-accent: #7db4e6;
+  --aqb-nav-surface: rgba(255, 255, 255, 0.12);
+  --aqb-nav-surface-hi: rgba(255, 255, 255, 0.24);
+  --aqb-nav-active-bg: #ffffff;
+  --aqb-nav-title-bg: rgba(0, 80, 179, 0.08);
 }
 
 * {

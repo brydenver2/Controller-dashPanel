@@ -1,42 +1,50 @@
 #!/usr/bin/env bash
 # scripts/build-scss.sh
-# Compiles every theme's .scss to .css using Dart Sass.
-# Run from repo root:   bash scripts/build-scss.sh
-# The repo's package.json `build` script only runs `tsc`. SCSS is pre-compiled
-# per-repo convention — the AqualinkD theme follows the same convention.
+#
+# Compiles the SCSS sources that this repo builds into COMMITTED stylesheets,
+# and (with --check) fails if a committed .css has drifted from its source.
+#
+# History
+# --------
+# This script used to compile EVERY themes/*.scss and every themes/*/theme.scss
+# into its .css counterpart. That was destructive: most committed stylesheets
+# in this repo are AHEAD of their .scss source because the CSS was hand-edited
+# and never back-ported to the SCSS. Recompiling them DELETED those rules and
+# regressed the UI.
+#
+# Concretely (sizes before the fix):
+#   themes/messageManager.css  35664 bytes  vs  messageManager.scss  14278
+#   themes/configPage.css       3643 bytes  vs  configPage.scss       2744
+#   themes/aqualinkd/theme.css 11812 bytes  vs  theme.scss             215
+#   ...and every other themes/*/theme.css, all of which carry hand edits.
+#
+# Only these two were genuinely BEHIND their source, and their missing rules
+# are additive, so recompiling them restores rather than regresses:
+#   themes/dashboard.scss   -> themes/dashboard.css   (default+controller+navigation)
+#   themes/navigation.scss  -> themes/navigation.css
+#
+# dashboard.css was behind its source in a way that MATTERED: themes/navigation.scss
+# was never compiled, so the tabbed navigation would have shipped its JavaScript
+# with no stylesheet at all.
+#
+# The build itself lives in scripts/build/buildCss.js so that the npm scripts
+# (`npm run build:css`, `npm run check:css`) and this wrapper cannot drift.
+#
+# Usage
+# -----
+#   bash scripts/build-scss.sh           compile the guarded stylesheets
+#   bash scripts/build-scss.sh --check   fail if a committed .css is stale
+#
+# To bring another stylesheet under the guard, first back-port its CSS-only
+# edits into the matching .scss, then add it to ENTRIES in buildCss.js.
 
 set -euo pipefail
-
-if ! command -v sass >/dev/null 2>&1; then
-  echo "Dart Sass not found on PATH. Install with:  npm i -g sass" >&2
-  exit 1
-fi
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO_ROOT"
 
-compile_one() {
-  local theme="$1"
-  local src="$REPO_ROOT/themes/$theme/theme.scss"
-  local dst="$REPO_ROOT/themes/$theme/theme.css"
-  if [[ -f "$src" ]]; then
-    echo "sass $theme/theme.scss -> $theme/theme.css"
-    sass --no-source-map --style=expanded "$src" "$dst"
-  fi
-}
+if [[ "${1:-}" == "--check" ]]; then
+  exec node scripts/build/buildCss.js --check
+fi
 
-# Compile every theme directory that has a theme.scss
-while IFS= read -r -d '' theme_dir; do
-  theme="$(basename "$theme_dir")"
-  compile_one "$theme"
-done < <(find "$REPO_ROOT/themes" -mindepth 1 -maxdepth 1 -type d -print0)
-
-# Also compile top-level themes/*.scss (dashboard.scss, controller.scss, etc.)
-while IFS= read -r -d '' src; do
-  base="$(basename "$src" .scss)"
-  dst="$(dirname "$src")/$base.css"
-  echo "sass $(realpath --relative-to="$REPO_ROOT" "$src") -> $(basename "$dst")"
-  sass --no-source-map --style=expanded "$src" "$dst"
-done < <(find "$REPO_ROOT/themes" -maxdepth 1 -name "*.scss" -print0)
-
-echo "Done."
+exec node scripts/build/buildCss.js

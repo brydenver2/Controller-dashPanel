@@ -21,9 +21,63 @@
     return d.toLocaleString();
   }
 
+  /* Credential-derived value redaction (mirror of
+   * server/aquabutler/redact.ts — the browser cannot import the
+   * server module, so the rules are re-implemented here. Keep the
+   * two in sync; server/aquabutler/__tests__/auditRedaction.test.ts
+   * asserts both sides agree).
+   *
+   * A `pin_hash` is a sha256 of the service-mode PIN. Not plaintext,
+   * but credential-derived: showing the whole digest lets an attacker
+   * confirm a PIN guess by hashing it. Show a short prefix+suffix
+   * instead. */
+  var SENSITIVE_KEY_PATTERN =
+    /(^|[_.-])(hash|secret|token|passwd|password|credential|apikey|api_key|pin)([_.-]|$)/i;
+  var FINGERPRINT_EDGE = 4;
+  var REDACTED = "***";
+
+  function isSensitiveKey(key) {
+    return SENSITIVE_KEY_PATTERN.test(key);
+  }
+
+  function redactValue(value) {
+    if (value === null || value === undefined) return REDACTED;
+    var s = typeof value === "string" ? value : String(value);
+    if (s.length === 0) return REDACTED;
+    var colon = s.indexOf(":");
+    var scheme =
+      colon > 0 && /^[a-z0-9]+$/i.test(s.slice(0, colon)) ? s.slice(0, colon + 1) : "";
+    var body = scheme ? s.slice(scheme.length) : s;
+    if (body.length <= FINGERPRINT_EDGE * 2 + 1) {
+      return scheme ? scheme + REDACTED : REDACTED;
+    }
+    var head = body.slice(0, FINGERPRINT_EDGE);
+    var tail = body.slice(body.length - FINGERPRINT_EDGE);
+    return scheme + head + "…" + tail;
+  }
+
+  function redactParams(params) {
+    if (params === null || typeof params !== "object") return params;
+    if (Array.isArray(params)) {
+      return params.map(redactParams);
+    }
+    var out = {};
+    Object.keys(params).forEach(function (k) {
+      if (isSensitiveKey(k)) {
+        out[k] = redactValue(params[k]);
+      } else if (params[k] !== null && typeof params[k] === "object") {
+        out[k] = redactParams(params[k]);
+      } else {
+        out[k] = params[k];
+      }
+    });
+    return out;
+  }
+
   function fmtParams(params) {
     if (!params || typeof params !== "object") return "—";
-    return Object.entries(params)
+    var safe = redactParams(params);
+    return Object.entries(safe)
       .map(([k, v]) => `${k}=${typeof v === "object" ? JSON.stringify(v) : String(v)}`)
       .join(" ");
   }
