@@ -2,8 +2,13 @@
   AquaButler customer switcher sidebar (Layer 2, item 5).
 
   Mounted into any AquaButler-facing page by adding
-  `<div id="aquabutler-sidebar-host"></div>` and including
+  `<div id="aquabutler-sidebar-host"></div>`, inserting this
+  fragment's contents INTO that host element, and including
   `scripts/aquabutler/widgets/customerSidebar.js`.
+
+  NOTE: this fragment deliberately does NOT set an `id` on its own
+  outer element — the host page owns the `id` (the mount pattern
+  above). Setting it here too would produce a duplicate DOM id.
 
   Reads the customer list from /aquabutler/customers (Layer 1's
   endpoint). Color-codes per pool/<id>/health/system — but the schema
@@ -13,7 +18,7 @@
   any fresh health message as "green"; absence for >120s flips to
   yellow; an `mqtt_connected: false` (or absent) flips to red.
 -->
-<div id="aquabutler-sidebar-host" class="aquabutler-host">
+<div class="aquabutler-host">
   <div class="aqb-sidebar">
     <div class="aqb-sidebar-header">Customers</div>
     <ul class="aqb-sidebar-list"></ul>

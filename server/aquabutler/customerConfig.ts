@@ -128,9 +128,21 @@ export function validateCustomers(
       throw new Error(`Duplicate customer id '${c.id}'.`);
     }
     seenIds.add(c.id);
+    if (typeof c.username !== "string" || c.username.length === 0) {
+      throw new Error(
+        `Customer '${c.id}' is missing required field 'username'. ` +
+          `Expected an MQTT username of the form 'customer_<id>' per schema ACL.`,
+      );
+    }
     if (!c.username.startsWith("customer_")) {
       throw new Error(
         `Customer '${c.id}' username '${c.username}' must start with 'customer_' per schema ACL.`,
+      );
+    }
+    if (typeof c.displayName !== "string" || c.displayName.length === 0) {
+      throw new Error(
+        `Customer '${c.id}' is missing required field 'displayName'. ` +
+          `The sidebar renders the displayName; without it the customer entry is blank.`,
       );
     }
     if (c.permissionScope !== "tech" && c.permissionScope !== "readonly") {
@@ -138,7 +150,7 @@ export function validateCustomers(
         `Customer '${c.id}' permissionScope must be 'tech' or 'readonly'.`,
       );
     }
-    if (!c.passwordRef.startsWith("env:")) {
+    if (typeof c.passwordRef !== "string" || !c.passwordRef.startsWith("env:")) {
       throw new Error(
         `Customer '${c.id}' passwordRef '${c.passwordRef}' must start with 'env:' in Layer 1. ` +
         `No plaintext password storage. (Future revisions may add 'vault:<provider>:<path>'.)`,

@@ -2,9 +2,14 @@
   AquaButler per-customer live state widget (Layer 2, item 1).
 
   Mounted into any AquaButler-facing page by adding
-  `<div id="aquabutler-live-state-host"></div>` and including
+  `<div id="aquabutler-live-state-host"></div>`, inserting this
+  fragment's contents INTO that host element, and including
   `scripts/aquabutler/widgets/liveState.js` (which loads
   `mqttBus.js` and `auditEnvelope.js`).
+
+  NOTE: this fragment deliberately does NOT set an `id` on its own
+  outer element — the host page owns the `id` (the mount pattern
+  above). Setting it here too would produce a duplicate DOM id.
 
   Reads from the existing socket.io bus (`aquabutler:change` events)
   and renders the canonical sensor set per schema v1.0 §Read topics:
@@ -18,7 +23,7 @@
 
   Styling is bare-bones; Layer 3 (theming) owns the visual pass.
 -->
-<div id="aquabutler-live-state-host" class="aquabutler-host">
+<div class="aquabutler-host">
   <div class="aqb-live-state">
     <table class="aqb-live-state-grid">
       <tr>

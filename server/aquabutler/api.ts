@@ -40,6 +40,7 @@ import {
 } from "./customerConfig";
 import { commandSuffix, auditSuffix, AuditEnvelope } from "./mqttClient";
 import { MANUAL_ACTION, AUTH_SOURCE, ManualAction, AuthSource } from "./mqttTopics";
+import { redactAuditEntry, redactAuditParams } from "./redact";
 
 export interface AquaButlerApiDeps {
   fleet: AquaButlerFleet;
@@ -393,7 +394,9 @@ export class AquaButlerRoute {
       res.json({
         activeCustomerId: deps.auditLog.activeCustomerId,
         total: deps.auditLog.size(),
-        entries,
+        // Credential-derived values (pin_hash and friends) are
+        // fingerprinted, never returned whole — see redact.ts.
+        entries: entries.map((e) => redactAuditEntry(e)),
       });
     });
 
@@ -460,9 +463,11 @@ export class AquaButlerRoute {
       if (e.topic.includes("/audit/")) {
         const retained = deps.auditLog.appendFromMessage(e.topic, parsedPayload);
         if (retained) {
+          // Redact the live push too — the socket payload reaches the
+          // browser directly, bypassing the REST redaction.
           socketServer.emit("aquabutler:audit", {
             topic: e.topic,
-            payload: parsedPayload,
+            payload: redactAuditParams(parsedPayload),
           });
         }
       }
@@ -537,7 +542,7 @@ export function renderAuditCsv(entries: RetainedAuditEntry[]): string {
       e.user_id ?? "",
       e.outcome,
       e.error ?? "",
-      JSON.stringify(e.params),
+      JSON.stringify(redactAuditParams(e.params)),
     ]);
   }
   return rows.map((r) => r.map(csvEscape).join(",")).join("\n") + "\n";

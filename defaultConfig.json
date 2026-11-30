@@ -66,7 +66,33 @@
       "clientIdPrefix": "dashpanel"
     },
     "activeCustomerId": null,
-    "customers": []
+    "customers": [],
+    "_customerSchemaExample": {
+      "_comment": [
+        "TEMPLATE ONLY - this object is ignored by the loader.",
+        "To add a customer, copy the 'example' entry below into the",
+        "'customers' array above and fill in the real values.",
+        "",
+        "Field contract (server/aquabutler/customerConfig.ts):",
+        "  id            - required, 8-64 chars of [A-Za-z0-9-], unique.",
+        "  displayName   - required, non-empty. Shown in the customer",
+        "                  sidebar. NOT 'name' - a 'name' key is silently",
+        "                  ignored and renders a blank sidebar row.",
+        "  username      - required, non-empty, must start with",
+        "                  'customer_'. MQTT ACL identity.",
+        "  passwordRef   - required, must start with 'env:'. Points at an",
+        "                  environment variable holding the password;",
+        "                  plaintext passwords are never stored here.",
+        "  permissionScope - 'tech' (read+write) or 'readonly'."
+      ],
+      "example": {
+        "id": "8f3c1a2b-44de-4e7f-9a11-0c5b6d7e8f90",
+        "displayName": "Goldin Residence",
+        "username": "customer_8f3c1a2b-44de-4e7f-9a11-0c5b6d7e8f90",
+        "passwordRef": "env:AQUABUTLER_CUST_8F3C1A2B_PASSWORD",
+        "permissionScope": "tech"
+      }
+    }
   },
   "appVersion": "1.0.0"
 }
