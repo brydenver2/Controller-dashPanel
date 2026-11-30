@@ -31,8 +31,15 @@
  *     asserts both sides agree).
  */
 
-/** Keys whose values are credential-derived and must never be shown whole. */
-const SENSITIVE_KEY_PATTERN =
+/**
+ * Keys whose values are credential-derived and must never be shown whole.
+ *
+ * Exported so `server/aquabutler/__tests__/auditRedaction.test.ts` can
+ * assert that the browser side's copy of this pattern is byte-identical —
+ * the browser cannot import this module, so the pattern is duplicated in
+ * `scripts/aquabutler/widgets/auditLog.js` and the two must not drift.
+ */
+export const SENSITIVE_KEY_PATTERN =
   /(^|[_.-])(hash|secret|token|passwd|password|credential|apikey|api_key|pin)([_.-]|$)/i;
 
 /**
