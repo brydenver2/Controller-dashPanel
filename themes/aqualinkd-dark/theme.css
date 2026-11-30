@@ -20,6 +20,17 @@
   --options_radio_lowlight: rgb(58, 62, 70);
   --error_background: rgb(150, 48, 48);
   --csinputcell_background: rgb(38, 42, 50);
+
+  /* Tabbed navigation palette (see themes/navigation.scss).
+     Derived from the dark theme's header slate so the nav follows this theme. */
+  --aqb-nav-bg: rgb(32, 56, 78);
+  --aqb-nav-fg: rgb(245, 247, 250);
+  --aqb-nav-fg-active: rgb(32, 56, 78);
+  --aqb-nav-accent: rgb(72, 175, 240);
+  --aqb-nav-surface: rgba(255, 255, 255, 0.1);
+  --aqb-nav-surface-hi: rgba(255, 255, 255, 0.2);
+  --aqb-nav-active-bg: rgb(245, 247, 250);
+  --aqb-nav-title-bg: rgba(72, 175, 240, 0.12);
 }
 
 * {

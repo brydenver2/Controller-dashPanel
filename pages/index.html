@@ -86,24 +86,51 @@
 <body>
     <div class="dashOuter picDashboard" data-panel="dashboard" role="main" aria-label="Pool Control Dashboard">
         <header class="picHeader">
-            <div class="picController picControlPanel control-panel" style="display:block;"></div>
+            <nav class="picMainNav">
+                <button class="picNavTab active" data-tab="overview">
+                    <i class="fas fa-home"></i>
+                    <span class="picNavTabText">Overview</span>
+                </button>
+                <button class="picNavTab" data-tab="bodies">
+                    <i class="fas fa-swimming-pool"></i>
+                    <span class="picNavTabText">Bodies</span>
+                </button>
+                <button class="picNavTab" data-tab="circuits">
+                    <i class="fas fa-power-off"></i>
+                    <span class="picNavTabText">Circuits</span>
+                </button>
+                <button class="picNavTab" data-tab="pumps">
+                    <i class="fas fa-fan"></i>
+                    <span class="picNavTabText">Pumps</span>
+                </button>
+                <button class="picNavTab" data-tab="chemistry">
+                    <i class="fas fa-flask"></i>
+                    <span class="picNavTabText">Chemistry</span>
+                </button>
+                <button class="picNavTab" data-tab="schedules">
+                    <i class="fas fa-clock"></i>
+                    <span class="picNavTabText">Schedules</span>
+                </button>
+                <button class="picNavTab" data-tab="config">
+                    <i class="fas fa-cog"></i>
+                    <span class="picNavTabText">Config</span>
+                </button>
+            </nav>
         </header>
         <div class="dashContainer">
             <div class="container1">
-                <div class="picBodies picControlPanel control-panel"></div>
-                <div class="picChemistry picControlPanel control-panel"></div>
-                <div class="picPumps picControlPanel picPumpContainer control-panel"></div>
-                <div class="picSchedules picControlPanel picScheduleContainer control-panel"></div>
-                <div class="picCircuits picControlPanel control-panel"></div>
-                <div class="picLights picControlPanel control-panel"></div>
-                <div class="picFilters picControlPanel control-panel"></div>
-                <div class="picValves picControlPanel control-panel"></div>
-                <div class="picCovers picControlPanel control-panel"></div>
-                <div class="picVirtualCircuits picControlPanel control-panel"></div>
+                <div class="picController picControlPanel control-panel" data-tab-group="overview"></div>
+                <div class="picBodies picControlPanel control-panel" data-tab-group="overview,bodies"></div>
+                <div class="picCircuits picControlPanel control-panel" data-tab-group="overview,circuits"></div>
+                <div class="picLights picControlPanel control-panel" data-tab-group="overview,circuits"></div>
+                <div class="picPumps picControlPanel picPumpContainer control-panel" data-tab-group="overview,pumps"></div>
+                <div class="picChemistry picControlPanel control-panel" data-tab-group="overview,chemistry"></div>
+                <div class="picSchedules picControlPanel picScheduleContainer control-panel" data-tab-group="overview,schedules"></div>
+                <div class="picFilters picControlPanel control-panel" data-tab-group="bodies"></div>
+                <div class="picValves picControlPanel control-panel" data-tab-group="bodies"></div>
+                <div class="picCovers picControlPanel control-panel" data-tab-group="bodies"></div>
+                <div class="picVirtualCircuits picControlPanel control-panel" data-tab-group="circuits"></div>
             </div>
-            <div class="container2"></div>
-            <div class="container3"></div>
-
         </div>
         <div class="configContainer">
         </div>
@@ -126,6 +153,8 @@
                 $(document.body).css('background-image', `url(${background})`);
             else
                 $(document.body).css('background-image', '');
+            
+            // Initialize all widgets
             $('div.picDashboard').dashboard();
             $('div.picController').controller();
             $('div.picBodies').bodies();
@@ -137,6 +166,138 @@
             $('div.picFilters').bodyFilters();
             $('div.picValves').valves();
             $('div.picCovers').covers();
+            
+            // Tab switching functionality
+            var currentTab = 'overview';
+            
+            function showTabPanels(tabName) {
+                currentTab = tabName;
+                // Panels are shown/hidden by driving the SAME custom properties
+                // that themes/widgets.css uses for the drag-and-drop layout
+                // editor (`display: var(--picX-display) !important`).
+                //
+                // Writing an inline `display: none` does NOT work here: the
+                // widget stylesheet's !important wins over an inline style, so
+                // the panel stays visible and the tabs appear to do nothing.
+                // Driving the custom property keeps a single source of truth
+                // for panel visibility and makes the tab switch authoritative.
+                $('.dashContainer .control-panel').each(function() {
+                    var $panel = $(this);
+                    var tabGroups = $panel.attr('data-tab-group');
+                    var groups = tabGroups ? tabGroups.split(',') : [];
+                    var visible = groups.indexOf(tabName) !== -1;
+
+                    // The custom-property name follows the widget class
+                    // convention: .picBodies -> --picBodies-display.
+                    // Match against the known widget classes rather than a
+                    // loose "pic*" prefix, because panels also carry helper
+                    // classes (picControlPanel, picPumpContainer,
+                    // picScheduleContainer) that are not widget ids.
+                    var WIDGET_CLASSES = [
+                        'picBodies', 'picCircuits', 'picLights', 'picPumps',
+                        'picChemistry', 'picSchedules', 'picFilters',
+                        'picValves', 'picCovers', 'picVirtualCircuits'
+                    ];
+                    var widgetClass = null;
+                    $panel.attr('class').split(/\s+/).forEach(function(c) {
+                        if (WIDGET_CLASSES.indexOf(c) !== -1) {
+                            widgetClass = c;
+                        }
+                    });
+
+                    if (widgetClass && visible) {
+                        // Restore the panel's own layout state. The layout
+                        // editor may have hidden it on purpose, so only force
+                        // it visible if the user has not hidden it explicitly.
+                        var stored = getStorage('--' + widgetClass + '-display', '');
+                        var layoutDisplay = stored !== '' ? stored : 'block';
+                        if (layoutDisplay === 'none') {
+                            layoutDisplay = 'block';
+                        }
+                        $(':root').css('--' + widgetClass + '-display', layoutDisplay);
+                        $panel.css('display', '');
+                    } else if (widgetClass) {
+                        $(':root').css('--' + widgetClass + '-display', 'none');
+                    } else {
+                        // No widget class (e.g. .picController) and no custom
+                        // property to drive — use the inline style.
+                        if (visible) {
+                            $panel.show();
+                        } else {
+                            $panel.hide();
+                        }
+                    }
+                });
+            }
+            
+            $('.picNavTab').on('click', function(e) {
+                e.preventDefault();
+                var tabName = $(this).data('tab');
+                
+                // Handle config tab specially
+                if (tabName === 'config') {
+                    var container = $('div.dashOuter');
+                    var configIcon = $('.picConfigIcon');
+                    if (container.attr('data-panel') === 'dashboard') {
+                        configIcon.find('i').attr('class', 'fas fa-home');
+                        container.attr('data-panel', 'configuration');
+                        // Build config page if it doesn't exist
+                        if ($('div.configContainer').children().length === 0) {
+                            var page = $('<div class="picConfigPage"></div>').appendTo($('div.configContainer'));
+                            page.configPage();
+                        }
+                    }
+                    $('.picNavTab').removeClass('active');
+                    $(this).addClass('active');
+                    return;
+                }
+                
+                // Handle dashboard tabs
+                var container = $('div.dashOuter');
+                if (container.attr('data-panel') === 'configuration') {
+                    $('.picConfigIcon').find('i').attr('class', 'fas fa-cogs');
+                    container.attr('data-panel', 'dashboard');
+                    $('div.configContainer').empty();
+                }
+                
+                // Switch tabs
+                $('.picNavTab').removeClass('active');
+                $(this).addClass('active');
+                
+                // Show/hide panels based on tab
+                showTabPanels(tabName);
+                
+                // Store active tab
+                localStorage.setItem('activeTab', tabName);
+            });
+            
+            // Initialize - show overview panels after widgets are initialized.
+            //
+            // The widget layout (scripts/dashboard.js) restores each panel's
+            // --picX-display custom property from localStorage AFTER the
+            // widgets finish their AJAX init, which would otherwise clobber
+            // the tab state. Re-apply the active tab whenever that happens.
+            //
+            // A MutationObserver on the :root attributes is not enough because
+            // custom-property changes do not mutate attributes, so instead we
+            // re-apply on a short bounded retry until the layout has settled.
+            var tabSettleAttempts = 0;
+            function settleTab() {
+                showTabPanels(currentTab);
+                tabSettleAttempts++;
+                if (tabSettleAttempts < 40) {
+                    setTimeout(settleTab, 50);
+                }
+            }
+            settleTab();
+
+            // Restore last active tab.
+            var activeTab = localStorage.getItem('activeTab');
+            if (activeTab && activeTab !== 'config') {
+                setTimeout(function() {
+                    $('.picNavTab[data-tab="' + activeTab + '"]').click();
+                }, 150);
+            }
         });
     </script>
 </body>

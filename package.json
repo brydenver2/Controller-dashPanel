@@ -15,12 +15,14 @@
     "start": "npm run build && node dist/app.js",
     "start:cached": "node dist/app.js",
     "build": "tsc",
+    "build:css": "node scripts/build/buildCss.js",
+    "check:css": "node scripts/build/buildCss.js --check",
     "watch": "tsc -w",
     "dev:qa": "npm run qa:smoke",
     "dev:qa:cached": "npm run qa:smoke:cached",
     "qa:smoke": "npm run build && node scripts/tests/devQaSmokeWorkflow.js",
     "qa:smoke:cached": "node scripts/tests/devQaSmokeWorkflow.js",
-    "test": "npm run build && node --test dist/server/aquabutler/__tests__/*.test.js",
+    "test": "npm run build && npm run check:css && node --test dist/server/aquabutler/__tests__/*.test.js",
     "test:fast": "node --test dist/server/aquabutler/__tests__/*.test.js"
   },
   "dependencies": {
@@ -40,6 +42,7 @@
     "@types/express": "^5.0.6",
     "@types/extend": "^3.0.4",
     "@types/node": "^22.0.0",
+    "sass": "^1.108.2",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
   },
